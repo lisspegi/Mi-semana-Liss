@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Tu semana, Liss</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="description" content="Organizador personal de Liss · hábitos, semana y progreso">
+<meta name="theme-color" content="#C48B5A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Mi semana">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { background: #faf7f2; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    background: #faf7f2; color: #2d2a26;
+    margin: 0; line-height: 1.5;
+    padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right))
+            max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    overscroll-behavior-y: contain;
+  }
+  @media (display-mode: standalone) {
+    body { padding-top: max(28px, env(safe-area-inset-top)); }
+  }
+  .container { max-width: 760px; margin: 0 auto; }
+  .header { margin-bottom: 4px; }
+  h1 { font-size: 1.5rem; margin: 0 0 2px; letter-spacing: -0.01em; }
+  .subtitle { color: #8a7e70; font-size: 0.88rem; margin: 0 0 18px; }
+  .tabs {
+    display: flex; gap: 2px; margin-bottom: 18px;
+    border-bottom: 1px solid #e8e0d5; overflow-x: auto;
+  }
+  .tab {
+    padding: 9px 14px; cursor: pointer; border: none;
+    background: none; font-size: 0.9rem; color: #8a7e70;
+    border-bottom: 2px solid transparent; margin-bottom: -1px;
+    white-space: nowrap; font-family: inherit;
+  }
+  .tab.active { color: #2d2a26; border-bottom-color: #c48b5a; font-weight: 600; }
+  .tab:hover:not(.active) { color: #2d2a26; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .card {
+    background: white; border: 1px solid #ebe5dc;
+    border-radius: 12px; padding: 16px 18px; margin-bottom: 12px;
+  }
+  .card h3 { margin: 0 0 10px; font-size: 0.95rem; color: #2d2a26; }
+  .card .focus { font-size: 0.82rem; color: #8a7e70; margin: -6px 0 10px; font-style: italic; }
+
+  .date-nav {
+    display: flex; align-items: center; justify-content: space-between;
+    background: linear-gradient(135deg, #f5e4d0, #eddbc3);
+    padding: 10px 14px; border-radius: 12px; margin-bottom: 14px;
+  }
+  .nav-btn {
+    background: rgba(255,255,255,0.7); border: 1px solid rgba(138,92,48,0.2);
+    color: #6b4220; cursor: pointer; padding: 6px 12px;
+    border-radius: 8px; font-size: 0.85rem; font-weight: 600;
+    font-family: inherit; min-width: 70px;
+  }
+  .nav-btn:hover:not(:disabled) { background: white; }
+  .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .nav-center { text-align: center; flex: 1; padding: 0 10px; }
+  .nav-day { font-weight: 700; font-size: 1.05rem; color: #6b4220; line-height: 1.1; }
+  .nav-date { font-size: 0.78rem; color: #8a5c30; margin-top: 2px; }
+  .nav-focus { font-size: 0.74rem; color: #8a5c30; font-style: italic; margin-top: 2px; }
+  .today-pill {
+    display: inline-block; background: #c48b5a; color: white;
+    font-size: 0.6rem; padding: 1px 6px; border-radius: 8px;
+    font-weight: 700; letter-spacing: 0.04em; margin-left: 6px; vertical-align: middle;
+  }
+
+  .item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 9px 0; border-bottom: 1px solid #f4efe8;
+  }
+  .item:last-child { border-bottom: none; }
+  .item input[type=checkbox] {
+    width: 19px; height: 19px; cursor: pointer;
+    accent-color: #8ba97e; margin-top: 1px; flex-shrink: 0;
+  }
+  .item label { flex: 1; cursor: pointer; font-size: 0.92rem; }
+  .item.done label { color: #b5ada3; text-decoration: line-through; }
+  .item .tag {
+    display: inline-block; font-size: 0.68rem;
+    padding: 1px 7px; border-radius: 8px; margin-left: 6px;
+    font-weight: 600; text-transform: uppercase; letter-spacing: 0.02em;
+  }
+  .tag.spiritual { background: #e8dff0; color: #6b4a8a; }
+  .tag.home { background: #dfe8e0; color: #4a7055; }
+  .tag.work { background: #f0e4d4; color: #8a5c30; }
+  .tag.fixed { background: #e8d5d0; color: #8a4a3a; }
+  .tag.daily { background: #dde8ef; color: #3e6580; }
+  .tag.rest { background: #ece4d8; color: #6b5c42; }
+  .tag.optional { background: #f0ece4; color: #8a7e70; }
+  .tag.flexible { background: #e4e8ef; color: #5a6580; }
+  .tag.plan { background: #d8e4ec; color: #3a5c70; }
+
+  .quick-mark-row {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    padding: 8px 0 0; margin-top: 6px;
+    border-top: 1px solid #f4efe8;
+  }
+  .quick-mark {
+    background: #f4eee3; color: #6b4220; border: 1px solid #e8d5b8;
+    padding: 5px 10px; border-radius: 8px; cursor: pointer;
+    font-size: 0.78rem; font-weight: 600; font-family: inherit;
+  }
+  .quick-mark:hover { background: #ede0c8; }
+  .quick-mark.danger { background: #fafafa; color: #8a7e70; border-color: #ebe5dc; }
+
+  .day-card {
+    background: white; border: 1px solid #ebe5dc;
+    border-radius: 10px; padding: 13px 16px; margin-bottom: 8px;
+  }
+  .day-card.today { border-color: #c48b5a; background: #fdf8f2; border-width: 1.5px; }
+  .day-header {
+    display: flex; justify-content: space-between;
+    align-items: baseline; margin-bottom: 6px;
+  }
+  .day-name-small { font-weight: 700; font-size: 0.98rem; }
+  .day-today-badge {
+    background: #c48b5a; color: white; font-size: 0.65rem;
+    padding: 2px 8px; border-radius: 10px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .day-focus { font-size: 0.8rem; color: #8a7e70; font-style: italic; margin-bottom: 6px; }
+  .day-items-list {
+    list-style: none; padding: 0; margin: 0;
+    font-size: 0.85rem; color: #5a5249;
+  }
+  .day-items-list li { padding: 2px 0; }
+  .day-items-list li::before { content: "• "; color: #c48b5a; font-weight: bold; }
+
+  .streak-card {
+    background: white; border: 1px solid #ebe5dc;
+    padding: 14px 16px; border-radius: 12px; margin-bottom: 14px;
+  }
+  .streak-top {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 10px;
+  }
+  .streak-text strong { color: #2d2a26; font-size: 0.95rem; }
+  .streak-text small { display: block; color: #8a7e70; font-size: 0.78rem; margin-top: 2px; }
+  .streak-num { font-size: 1.8rem; font-weight: 700; color: #8a5c30; line-height: 1; }
+  .streak-num .unit { font-size: 0.7rem; color: #8a5c30; font-weight: 500; }
+  .streak-dots { display: flex; gap: 5px; align-items: center; }
+  .dot {
+    width: 22px; height: 22px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.7rem; font-weight: 700;
+    border: 1px solid #ebe5dc; cursor: pointer;
+  }
+  .dot.empty { background: #f4efe8; color: #b5ada3; }
+  .dot.partial { background: #ede0c8; color: #8a5c30; }
+  .dot.full { background: #8ba97e; color: white; border-color: #8ba97e; }
+  .dot.today { box-shadow: 0 0 0 2px #c48b5a; }
+  .dot-labels {
+    display: flex; gap: 5px; margin-top: 4px;
+    font-size: 0.65rem; color: #8a7e70; text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .dot-label { width: 22px; text-align: center; }
+
+  .progress {
+    font-size: 0.78rem; color: #8a7e70;
+    margin-top: 8px; display: flex; justify-content: space-between;
+  }
+  .progress-bar {
+    height: 5px; background: #f0e9dd; border-radius: 3px;
+    overflow: hidden; margin-top: 4px;
+  }
+  .progress-fill { height: 100%; background: #8ba97e; transition: width 0.4s; }
+
+  /* Stats cards (Progreso tab) */
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 10px; margin-bottom: 14px;
+  }
+  .stat-card {
+    background: white; border: 1px solid #ebe5dc;
+    border-radius: 10px; padding: 12px; text-align: center;
+  }
+  .stat-num {
+    font-size: 1.6rem; font-weight: 700; color: #8a5c30;
+    line-height: 1.1;
+  }
+  .stat-label {
+    font-size: 0.72rem; color: #8a7e70;
+    text-transform: uppercase; letter-spacing: 0.04em;
+    margin-top: 4px;
+  }
+  .insight-row {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 10px; margin-bottom: 14px;
+  }
+  .insight-card {
+    border-radius: 10px; padding: 12px 14px;
+    border-left: 3px solid;
+  }
+  .insight-card.strong {
+    background: #e5efe0; border-left-color: #8ba97e;
+  }
+  .insight-card.weak {
+    background: #f4eee3; border-left-color: #c48b5a;
+  }
+  .insight-label {
+    font-size: 0.7rem; color: #8a7e70;
+    text-transform: uppercase; letter-spacing: 0.04em;
+    margin-bottom: 4px; font-weight: 600;
+  }
+  .insight-value { font-size: 0.95rem; font-weight: 700; color: #2d2a26; }
+  .insight-detail { font-size: 0.78rem; color: #5a5249; margin-top: 2px; }
+  .chart-wrap { position: relative; height: 240px; }
+  .chart-wrap.tall { height: 280px; }
+  .empty-state {
+    background: white; border: 1px dashed #c48b5a;
+    border-radius: 12px; padding: 24px; text-align: center;
+    color: #5a5249;
+  }
+  .empty-state strong { color: #6b4220; display: block; margin-bottom: 6px; }
+
+  .note-card {
+    background: #f4eee3; border-left: 3px solid #c48b5a;
+    padding: 12px 14px; border-radius: 6px; margin-bottom: 10px;
+    font-size: 0.88rem; color: #5a5249;
+  }
+  .note-card strong { color: #2d2a26; }
+  .note-card h4 { margin: 0 0 6px; font-size: 0.92rem; color: #2d2a26; }
+  .win-card {
+    background: #e5efe0; border-left: 3px solid #8ba97e;
+    padding: 12px 14px; border-radius: 6px; margin-bottom: 14px;
+    font-size: 0.88rem; color: #3a5a3a;
+  }
+  .win-card strong { color: #2a4a2a; }
+  .footer-note {
+    text-align: center; color: #a8a198; font-size: 0.78rem;
+    margin-top: 20px; padding-top: 16px; border-top: 1px solid #ebe5dc;
+  }
+  @media (max-width: 500px) {
+    body { padding: 14px; }
+    h1 { font-size: 1.3rem; }
+    .tab { padding: 8px 10px; font-size: 0.85rem; }
+    .nav-btn { padding: 5px 8px; font-size: 0.78rem; min-width: 56px; }
+    .stats-grid { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .stat-card { padding: 10px 6px; }
+    .stat-num { font-size: 1.3rem; }
+    .insight-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Tu semana, Liss 🌿</h1>
+      <p class="subtitle">Un hábito a la vez. Progreso, no perfección.</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="today">Hoy</button>
+      <button class="tab" data-tab="progress">Progreso</button>
+      <button class="tab" data-tab="week">Semana</button>
+      <button class="tab" data-tab="habits">Hábitos diarios</button>
+      <button class="tab" data-tab="notes">Notas para ti</button>
+    </div>
+
+    <div class="panel active" id="panel-today">
+      <div class="date-nav">
+        <button class="nav-btn" id="nav-prev">← Ayer</button>
+        <div class="nav-center">
+          <div class="nav-day" id="nav-day-name"></div>
+          <div class="nav-date" id="nav-date-str"></div>
+          <div class="nav-focus" id="nav-focus"></div>
+        </div>
+        <button class="nav-btn" id="nav-next">Mañana →</button>
+      </div>
+
+      <div class="streak-card" id="streak-container"></div>
+
+      <div class="card">
+        <h3 id="habits-card-title">Hábitos espirituales del día</h3>
+        <div class="focus">Lo esencial, aunque sea corto. Marca lo que sí hiciste.</div>
+        <div id="daily-habits-today"></div>
+        <div class="progress">
+          <span id="habits-progress-text">0 de 0</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="habits-progress-fill" style="width:0%"></div></div>
+        <div class="quick-mark-row">
+          <button class="quick-mark" id="mark-all-habits">Marcar los 6 hábitos</button>
+          <button class="quick-mark danger" id="clear-habits">Limpiar día</button>
+        </div>
+      </div>
+
+      <div class="card" id="today-tasks-card">
+        <h3 id="today-tasks-title">Tareas del día</h3>
+        <div class="focus" id="today-focus"></div>
+        <div id="today-tasks"></div>
+      </div>
+    </div>
+
+    <div class="panel" id="panel-progress">
+      <div id="progress-content"></div>
+    </div>
+
+    <div class="panel" id="panel-week">
+      <div class="note-card">
+        <strong>Tu semana de un vistazo.</strong> Jueves es tu día más pesado (predicación completa), así que no te exijas code ni cyber ese día. Viernes y sábado ya tienes la tarde/noche libre.
+      </div>
+      <div id="week-view"></div>
+    </div>
+
+    <div class="panel" id="panel-habits">
+      <div class="win-card">
+        <strong>Recordatorio:</strong> ya probaste que puedes ser constante. El gym volvió. El journal se está volviendo rutina. Esto es lo mismo: pequeño, diario, sin drama.
+      </div>
+      <div class="card">
+        <h3>Los 6 hábitos diarios</h3>
+        <div class="focus">No tienen que ser largos. Tienen que existir.</div>
+        <div class="item"><input type="checkbox" disabled><label><strong>Texto diario</strong> · 2 min · lo lees con el cafecito de la mañana</label></div>
+        <div class="item"><input type="checkbox" disabled><label><strong>Biblia</strong> · 2 min · aunque sean 2 versículos, abre el JW Library al azar si no sabes dónde</label></div>
+        <div class="item"><input type="checkbox" disabled><label><strong>Orar</strong> · 1 min · cortito, en voz alta o escrito en el journal</label></div>
+        <div class="item"><input type="checkbox" disabled><label><strong>jw.org</strong> · 5 min · un artículo corto, una noticia, una experiencia</label></div>
+        <div class="item"><input type="checkbox" disabled><label><strong>Ejercicio</strong> · gym o en casa, ya lo estás haciendo ✨</label></div>
+        <div class="item"><input type="checkbox" disabled><label><strong>Journal</strong> · tu win del mes, no lo sueltes</label></div>
+      </div>
+      <div class="card">
+        <h3>Actividades flexibles (no diarias)</h3>
+        <div class="item"><input type="checkbox" disabled><label><strong>Code</strong> · 30 min · ideal lunes o martes en la noche</label></div>
+        <div class="item"><input type="checkbox" disabled><label><strong>Cybersecurity (Coursera)</strong> · 30 min · martes o viernes en la tarde</label></div>
+        <div class="item"><input type="checkbox" disabled><label><strong>Estudio personal</strong> · 1x semana · viernes tarde recomendado</label></div>
+        <div class="item"><input type="checkbox" disabled><label><strong>Preparar Atalaya</strong> · 1x semana · viernes o sábado tarde</label></div>
+        <div class="item"><input type="checkbox" disabled><label><strong>Huella</strong> · lunes y martes (+ día extra si tienes tiempo)</label></div>
+        <div class="item"><input type="checkbox" disabled><label><strong>Kindle</strong> · antes de dormir, 10-20 min, sin teléfono cerca</label></div>
+      </div>
+    </div>
+
+    <div class="panel" id="panel-notes">
+      <div class="note-card">
+        <h4>Sobre la oración y Dios 🤍</h4>
+        Dijiste que te cuesta conectar con lo que no ves, y que no creciste con la figura de padre. Eso no es una falla tuya — es parte de tu historia. La oración no tiene que <em>sentirse</em> mágica para ser real. Algunas ideas:
+        <ul style="margin: 8px 0 0; padding-left: 20px;">
+          <li>Escribe la oración en tu journal — eso ya cuenta, y te ayuda si no sabes qué decir en voz alta.</li>
+          <li>Empieza con "gracias por..." y nombra 3 cosas chiquitas del día.</li>
+          <li>No tienes que esperar a sentir nada. Solo aparece. La conexión se construye con repetición, igual que el gym.</li>
+        </ul>
+      </div>
+      <div class="note-card">
+        <h4>Sobre Instagram y los juegos 📱</h4>
+        Esto no se resuelve con fuerza de voluntad — el teléfono está diseñado para ganarte. Intenta:
+        <ul style="margin: 8px 0 0; padding-left: 20px;">
+          <li>Primeros 30 min del día: teléfono en otra habitación. Solo haces texto diario + biblia + oración antes de tocarlo.</li>
+          <li>Pon Screen Time límite de 30 min en Instagram y juegos. No los borres — solo pon fricción.</li>
+          <li>Cuando agarres el teléfono sin pensar: pregúntate "¿qué estoy evitando?" Muchas veces es cansancio o aburrimiento, no falta de disciplina.</li>
+        </ul>
+      </div>
+      <div class="note-card">
+        <h4>Sobre ser "mala siendo constante" ✋</h4>
+        No lo eres. Volviste al gym. Estás siendo constante con el journal este mes. Eso es evidencia. Lo que falla no es tu carácter — es que te pones la barra muy alta y cuando fallas un día tiras toda la semana. Regla nueva: <strong>nunca dos días seguidos en cero.</strong> Si un día se rompió, mañana mínimo 1 hábito. Eso es todo.
+      </div>
+      <div class="note-card">
+        <h4>Sobre el código y el curso de cyber 💻</h4>
+        No tienen que ser diarios — tú lo dijiste. Propuesta: <strong>code los lunes en la noche</strong> (después de Huella), <strong>cyber los viernes en la tarde</strong> (ya predicaste en la mañana, tienes energía). Dos sesiones de 30 min a la semana = 4 horas al mes. Es más de lo que estás haciendo ahora.
+      </div>
+      <div class="note-card">
+        <h4>Si se te olvida marcar un día</h4>
+        Pasa. Usa las flechas <strong>← Ayer</strong> en la pestaña "Hoy" para ir hacia atrás y marcar lo que sí hiciste. La racha cuenta cualquier día con al menos 1 hábito hecho.
+      </div>
+
+      <div class="note-card">
+        <h4>Respaldo de tus datos 💾</h4>
+        Tus checks viven en este teléfono. Si cambias de equipo o limpias el caché de Safari, se borran. Para no perderlos, exporta de vez en cuando — guarda el archivo en Notas, iCloud o donde prefieras.
+        <div class="quick-mark-row" style="border-top:none; padding-top:10px;">
+          <button class="quick-mark" id="export-data">Exportar datos</button>
+          <button class="quick-mark" id="import-data">Importar datos</button>
+        </div>
+        <input type="file" id="import-file" accept="application/json,.json" style="display:none">
+      </div>
+    </div>
+
+    <div class="footer-note">
+      Tus checks se guardan en este teléfono. Funciona sin internet una vez instalada.
+    </div>
+  </div>
+
+<script>
+(function() {
+  const schedule = {
+    0: { name:'Domingo', focus:'Reunión 9am + reset para la semana',
+      items:[
+        {id:'sun-early',  text:'Hábitos esenciales antes de 8:40am', tag:'spiritual'},
+        {id:'sun-leave',  text:'Salir 8:40am → Reunión 9am (regreso ~11:20am)', tag:'fixed'},
+        {id:'sun-lunch',  text:'Almuerzo tranquilo, sin correr', tag:'rest'},
+        {id:'sun-kindle', text:'Tarde: Kindle o journal (sin teléfono)', tag:'rest'},
+        {id:'sun-plan',   text:'Noche: revisar la semana + ver qué toca lunes', tag:'plan'}
+      ]},
+    1: { name:'Lunes', focus:'Día de casa + Huella',
+      items:[
+        {id:'mon-gym',     text:'Ejercicio', tag:'daily'},
+        {id:'mon-laundry', text:'Laundry (poner al menos una carga)', tag:'home'},
+        {id:'mon-clean',   text:'Limpieza ligera de casa', tag:'home'},
+        {id:'mon-leather', text:'Trabajar en Huella (bloque 1-2 hrs)', tag:'work'},
+        {id:'mon-code',    text:'Opcional noche: code 30 min', tag:'optional'}
+      ]},
+    2: { name:'Martes', focus:'Casa + Huella (día 2)',
+      items:[
+        {id:'tue-gym',     text:'Ejercicio', tag:'daily'},
+        {id:'tue-laundry', text:'Terminar laundry (doblar/guardar)', tag:'home'},
+        {id:'tue-clean',   text:'Terminar limpieza', tag:'home'},
+        {id:'tue-leather', text:'Trabajar en Huella (bloque 1-2 hrs)', tag:'work'},
+        {id:'tue-cyber',   text:'Opcional tarde/noche: cyber 30 min', tag:'optional'}
+      ]},
+    3: { name:'Miércoles', focus:'Reunión 4pm',
+      items:[
+        {id:'wed-prep',  text:'Preparar reunión en la mañana (tranquila)', tag:'spiritual'},
+        {id:'wed-gym',   text:'Ejercicio antes del mediodía', tag:'daily'},
+        {id:'wed-lunch', text:'Almuerzo temprano (~2pm) para salir bien', tag:'rest'},
+        {id:'wed-leave', text:'Salir 3:40pm → Reunión 4pm (regreso ~6:20pm)', tag:'fixed'},
+        {id:'wed-rest',  text:'Noche: journal, descanso, Kindle', tag:'rest'}
+      ]},
+    4: { name:'Jueves', focus:'Predicación todo el día — día pesado, no te exijas más',
+      items:[
+        {id:'thu-am',    text:'Antes de 8:25am: texto diario + 2 versículos + oración cortita', tag:'spiritual'},
+        {id:'thu-leave', text:'Salir 8:25am → Predicación mañana + tarde', tag:'fixed'},
+        {id:'thu-rest',  text:'Noche: descanso total, journal, cena rica, sin pantalla', tag:'rest'}
+      ]},
+    5: { name:'Viernes', focus:'Predicación mañana + tarde libre',
+      items:[
+        {id:'fri-preach', text:'Predicación en la mañana', tag:'spiritual'},
+        {id:'fri-gym',    text:'Ejercicio', tag:'daily'},
+        {id:'fri-choice', text:'Tarde: elige 1 → Estudio personal / Preparar Atalaya / Cyber', tag:'flexible'},
+        {id:'fri-kindle', text:'Noche: Kindle 20 min (teléfono lejos)', tag:'optional'}
+      ]},
+    6: { name:'Sábado', focus:'Predicación + cerrar la semana',
+      items:[
+        {id:'sat-preach',  text:'Predicación mañana (+ un poco de tarde)', tag:'spiritual'},
+        {id:'sat-atalaya', text:'Preparar Atalaya (si no lo hiciste el viernes)', tag:'spiritual'},
+        {id:'sat-social',  text:'Tiempo para ti, social, familia', tag:'rest'},
+        {id:'sat-kindle',  text:'Kindle o descanso en la noche', tag:'optional'}
+      ]}
+  };
+
+  const dailyHabits = [
+    { id: 'h-texto',   text: 'Texto diario',                short: 'Texto diario' },
+    { id: 'h-biblia',  text: 'Biblia (aunque sean 2 versículos)', short: 'Biblia' },
+    { id: 'h-orar',    text: 'Orar',                        short: 'Orar' },
+    { id: 'h-jw',      text: 'jw.org (5 min)',              short: 'jw.org' },
+    { id: 'h-journal', text: 'Journal',                     short: 'Journal' },
+    { id: 'h-gym',     text: 'Ejercicio',                   short: 'Ejercicio' }
+  ];
+
+  const dayNamesFull = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+  const dayNamesShort = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  const monthNames = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+
+  let selectedDate = new Date(); selectedDate.setHours(0,0,0,0);
+  let progressBarChart = null;
+  let progressDailyChart = null;
+
+  function dateKey(d) {
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  }
+  function todayKey() { const t = new Date(); t.setHours(0,0,0,0); return dateKey(t); }
+  function isToday(d) { return dateKey(d) === todayKey(); }
+  function isFuture(d) {
+    const t = new Date(); t.setHours(0,0,0,0);
+    return d.getTime() > t.getTime();
+  }
+
+  function loadChecks(d) {
+    const key = 'liss-checks-' + dateKey(d || selectedDate);
+    try { return JSON.parse(localStorage.getItem(key) || '{}'); }
+    catch(e) { return {}; }
+  }
+  function saveChecks(checks, d) {
+    const key = 'liss-checks-' + dateKey(d || selectedDate);
+    localStorage.setItem(key, JSON.stringify(checks));
+    syncStreakDataForDate(d || selectedDate);
+  }
+
+  function loadStreakData() {
+    try { return JSON.parse(localStorage.getItem('liss-streak-data') || '{}'); }
+    catch(e) { return {}; }
+  }
+  function saveStreakData(data) {
+    localStorage.setItem('liss-streak-data', JSON.stringify(data));
+  }
+
+  function syncStreakDataForDate(d) {
+    const data = loadStreakData();
+    const checks = loadChecks(d);
+    const habitsDone = dailyHabits.filter(h => checks[h.id]).length;
+    data[dateKey(d)] = habitsDone;
+    saveStreakData(data);
+  }
+
+  function computeStreak() {
+    const data = loadStreakData();
+    let streak = 0;
+    const d = new Date();
+    d.setHours(0,0,0,0);
+    for (let i = 0; i < 365; i++) {
+      const k = dateKey(d);
+      if ((data[k] || 0) >= 1) streak++;
+      else if (i > 0) break;
+      d.setDate(d.getDate() - 1);
+    }
+    return streak;
+  }
+
+  // Pull all dates that have any checks data
+  function getAllTrackedDates() {
+    const result = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith('liss-checks-')) {
+        const dateStr = key.replace('liss-checks-', '');
+        try {
+          const checks = JSON.parse(localStorage.getItem(key) || '{}');
+          // only count if at least one daily habit was tracked
+          const has = dailyHabits.some(h => checks[h.id]);
+          if (has) result.push({ dateStr, checks });
+        } catch(e) {}
+      }
+    }
+    return result.sort((a,b) => a.dateStr.localeCompare(b.dateStr));
+  }
+
+  function bestStreakEver() {
+    const data = loadStreakData();
+    const dates = Object.keys(data).filter(k => (data[k]||0) >= 1).sort();
+    if (dates.length === 0) return 0;
+    let best = 1, cur = 1;
+    for (let i = 1; i < dates.length; i++) {
+      const prev = new Date(dates[i-1] + 'T00:00:00');
+      const curD = new Date(dates[i] + 'T00:00:00');
+      const diffDays = Math.round((curD - prev) / 86400000);
+      if (diffDays === 1) { cur++; if (cur > best) best = cur; }
+      else cur = 1;
+    }
+    return best;
+  }
+
+  // ----- Renderers -----
+  function renderDateNav() {
+    const day = schedule[selectedDate.getDay()];
+    const today = isToday(selectedDate);
+    document.getElementById('nav-day-name').innerHTML =
+      dayNamesFull[selectedDate.getDay()] + (today ? '<span class="today-pill">HOY</span>' : '');
+    document.getElementById('nav-date-str').textContent =
+      selectedDate.getDate() + ' de ' + monthNames[selectedDate.getMonth()];
+    document.getElementById('nav-focus').textContent = day.focus;
+    document.getElementById('nav-next').disabled = today;
+
+    const titleSuffix = today ? '' : ' — ' + dayNamesShort[selectedDate.getDay()] + ' ' + selectedDate.getDate();
+    document.getElementById('habits-card-title').textContent = 'Hábitos espirituales del día' + titleSuffix;
+    document.getElementById('today-tasks-title').textContent = 'Tareas del día' + titleSuffix;
+  }
+
+  function renderStreak() {
+    const streak = computeStreak();
+    const data = loadStreakData();
+    const today = new Date(); today.setHours(0,0,0,0);
+
+    let dotsHtml = '';
+    let labelsHtml = '';
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(today); d.setDate(today.getDate() - i);
+      const count = data[dateKey(d)] || 0;
+      let cls = 'empty';
+      if (count >= 4) cls = 'full';
+      else if (count >= 1) cls = 'partial';
+      const isT = i === 0 ? ' today' : '';
+      dotsHtml += `<div class="dot ${cls}${isT}" data-offset="${-i}" title="${dayNamesShort[d.getDay()]} ${d.getDate()}: ${count} hábitos">${count || ''}</div>`;
+      labelsHtml += `<div class="dot-label">${dayNamesShort[d.getDay()][0]}</div>`;
+    }
+
+    const msg = streak === 0
+      ? 'Marca 1 hábito de hoy o de ayer para arrancar.'
+      : streak === 1
+        ? 'Día 1. Así empieza todo.'
+        : streak < 4
+          ? 'Vas tomando ritmo. Sigue.'
+          : streak < 8
+            ? 'Una semana. Esto ya es rutina.'
+            : '¡Constancia real! Orgullo total.';
+
+    document.getElementById('streak-container').innerHTML = `
+      <div class="streak-top">
+        <div class="streak-text">
+          <strong>Racha actual</strong>
+          <small>${msg}</small>
+        </div>
+        <div class="streak-num">${streak}<span class="unit"> ${streak === 1 ? 'día' : 'días'}</span></div>
+      </div>
+      <div class="streak-dots">${dotsHtml}</div>
+      <div class="dot-labels">${labelsHtml}</div>
+      <div style="font-size:0.72rem; color:#a8a198; margin-top:8px;">
+        Toca un cuadro para ir a ese día y marcar lo que hiciste.
+      </div>
+    `;
+
+    document.querySelectorAll('.dot').forEach(el => {
+      el.addEventListener('click', () => {
+        const offset = parseInt(el.dataset.offset, 10);
+        const target = new Date(); target.setHours(0,0,0,0);
+        target.setDate(target.getDate() + offset);
+        selectedDate = target;
+        renderAll();
+      });
+    });
+  }
+
+  function renderDailyHabitsForDate() {
+    const checks = loadChecks();
+    const container = document.getElementById('daily-habits-today');
+    container.innerHTML = dailyHabits.map(h => `
+      <div class="item ${checks[h.id] ? 'done' : ''}">
+        <input type="checkbox" id="${h.id}" ${checks[h.id] ? 'checked' : ''}>
+        <label for="${h.id}">${h.text}</label>
+      </div>
+    `).join('');
+
+    dailyHabits.forEach(h => {
+      const el = document.getElementById(h.id);
+      if (el) el.addEventListener('change', (e) => {
+        const c = loadChecks();
+        c[h.id] = e.target.checked;
+        saveChecks(c);
+        renderDailyHabitsForDate();
+        renderStreak();
+        updateProgress();
+      });
+    });
+  }
+
+  function updateProgress() {
+    const checks = loadChecks();
+    const done = dailyHabits.filter(h => checks[h.id]).length;
+    const total = dailyHabits.length;
+    const pct = Math.round((done/total) * 100);
+    document.getElementById('habits-progress-text').textContent = `${done} de ${total} hábitos`;
+    document.getElementById('habits-progress-fill').style.width = pct + '%';
+  }
+
+  function renderTasks() {
+    const day = schedule[selectedDate.getDay()];
+    const checks = loadChecks();
+    document.getElementById('today-focus').textContent = day.focus;
+    const container = document.getElementById('today-tasks');
+    container.innerHTML = day.items.map(item => `
+      <div class="item ${checks[item.id] ? 'done' : ''}">
+        <input type="checkbox" id="${item.id}" ${checks[item.id] ? 'checked' : ''}>
+        <label for="${item.id}">${item.text}<span class="tag ${item.tag}">${item.tag}</span></label>
+      </div>
+    `).join('');
+
+    day.items.forEach(item => {
+      const el = document.getElementById(item.id);
+      if (el) el.addEventListener('change', (e) => {
+        const c = loadChecks();
+        c[item.id] = e.target.checked;
+        saveChecks(c);
+        renderTasks();
+      });
+    });
+  }
+
+  function renderWeek() {
+    const today = new Date().getDay();
+    const order = [1,2,3,4,5,6,0];
+    const container = document.getElementById('week-view');
+    container.innerHTML = order.map(i => {
+      const day = schedule[i];
+      const isT = i === today;
+      return `
+        <div class="day-card ${isT ? 'today' : ''}">
+          <div class="day-header">
+            <span class="day-name-small">${day.name}</span>
+            ${isT ? '<span class="day-today-badge">Hoy</span>' : ''}
+          </div>
+          <div class="day-focus">${day.focus}</div>
+          <ul class="day-items-list">
+            ${day.items.map(it => `<li>${it.text}</li>`).join('')}
+          </ul>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // ----- Progress tab -----
+  function renderProgress() {
+    const tracked = getAllTrackedDates();
+    const totalDays = tracked.length;
+
+    if (totalDays === 0) {
+      document.getElementById('progress-content').innerHTML = `
+        <div class="empty-state">
+          <strong>Aún no hay datos</strong>
+          Marca al menos un hábito de hoy o ayer (en la pestaña "Hoy") y vuelve aquí.
+          Las gráficas se construyen solas conforme uses el tablero.
+        </div>
+      `;
+      return;
+    }
+
+    // Per-habit count
+    const habitCount = {};
+    dailyHabits.forEach(h => habitCount[h.id] = 0);
+    tracked.forEach(t => {
+      dailyHabits.forEach(h => {
+        if (t.checks[h.id]) habitCount[h.id]++;
+      });
+    });
+
+    const sorted = dailyHabits
+      .map(h => ({ ...h, count: habitCount[h.id], pct: habitCount[h.id]/totalDays }))
+      .sort((a,b) => b.pct - a.pct);
+
+    const best = sorted[0];
+    const worst = sorted[sorted.length - 1];
+    const avg = (sorted.reduce((s,h) => s + h.count, 0) / totalDays).toFixed(1);
+    const bestStreak = bestStreakEver();
+
+    document.getElementById('progress-content').innerHTML = `
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-num">${totalDays}</div>
+          <div class="stat-label">Días marcados</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">${avg}</div>
+          <div class="stat-label">Promedio<br>hábitos/día</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">${bestStreak}</div>
+          <div class="stat-label">Mejor racha</div>
+        </div>
+      </div>
+
+      <div class="insight-row">
+        <div class="insight-card strong">
+          <div class="insight-label">💪 Tu fortaleza</div>
+          <div class="insight-value">${best.short}</div>
+          <div class="insight-detail">${best.count} de ${totalDays} días · ${Math.round(best.pct*100)}%</div>
+        </div>
+        <div class="insight-card weak">
+          <div class="insight-label">🌱 Para enfocarte</div>
+          <div class="insight-value">${worst.short}</div>
+          <div class="insight-detail">${worst.count} de ${totalDays} días · ${Math.round(worst.pct*100)}%</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>¿En qué eres más constante?</h3>
+        <div class="focus">% de días que hiciste cada hábito (de ${totalDays} día${totalDays===1?'':'s'} marcado${totalDays===1?'':'s'})</div>
+        <div class="chart-wrap"><canvas id="habit-chart"></canvas></div>
+      </div>
+
+      <div class="card">
+        <h3>Últimos 14 días</h3>
+        <div class="focus">Cuántos hábitos hiciste cada día (máximo 6)</div>
+        <div class="chart-wrap tall"><canvas id="daily-chart"></canvas></div>
+      </div>
+
+      <div class="note-card">
+        <strong>Cómo leer esto:</strong> la primera gráfica te dice qué hábito te sale más natural — ese es el ancla, no lo sueltes. La segunda muestra tus últimos 14 días. Si ves muchos días en cero, baja la barra: meta del día = 1 hábito.
+      </div>
+    `;
+
+    // Chart 1: per-habit horizontal bar
+    const ctx1 = document.getElementById('habit-chart').getContext('2d');
+    if (progressBarChart) progressBarChart.destroy();
+    progressBarChart = new Chart(ctx1, {
+      type: 'bar',
+      data: {
+        labels: sorted.map(h => h.short),
+        datasets: [{
+          label: '% de días',
+          data: sorted.map(h => Math.round(h.pct * 100)),
+          backgroundColor: sorted.map((h,i) => {
+            if (h.pct >= 0.7) return '#8ba97e';
+            if (h.pct >= 0.4) return '#c48b5a';
+            return '#d4b894';
+          }),
+          borderRadius: 6,
+          borderSkipped: false
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: function(ctx) {
+                const h = sorted[ctx.dataIndex];
+                return `${h.count} de ${totalDays} días (${ctx.parsed.x}%)`;
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            beginAtZero: true, max: 100,
+            ticks: { callback: v => v + '%', color: '#8a7e70', font: { size: 11 } },
+            grid: { color: '#f0e9dd' }
+          },
+          y: {
+            ticks: { color: '#2d2a26', font: { size: 12, weight: '600' } },
+            grid: { display: false }
+          }
+        }
+      }
+    });
+
+    // Chart 2: last 14 days vertical bars
+    const data = loadStreakData();
+    const today = new Date(); today.setHours(0,0,0,0);
+    const labels = [];
+    const values = [];
+    const colors = [];
+    for (let i = 13; i >= 0; i--) {
+      const d = new Date(today); d.setDate(today.getDate() - i);
+      const count = data[dateKey(d)] || 0;
+      labels.push(dayNamesShort[d.getDay()][0] + ' ' + d.getDate());
+      values.push(count);
+      if (count === 0) colors.push('#f0e9dd');
+      else if (count <= 2) colors.push('#d4b894');
+      else if (count <= 4) colors.push('#c48b5a');
+      else colors.push('#8ba97e');
+    }
+
+    const ctx2 = document.getElementById('daily-chart').getContext('2d');
+    if (progressDailyChart) progressDailyChart.destroy();
+    progressDailyChart = new Chart(ctx2, {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [{
+          label: 'Hábitos hechos',
+          data: values,
+          backgroundColor: colors,
+          borderRadius: 5,
+          borderSkipped: false
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: ctx => `${ctx.parsed.y} de 6 hábitos`
+            }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true, max: 6,
+            ticks: { stepSize: 1, color: '#8a7e70', font: { size: 11 } },
+            grid: { color: '#f0e9dd' }
+          },
+          x: {
+            ticks: { color: '#8a7e70', font: { size: 10 }, maxRotation: 0 },
+            grid: { display: false }
+          }
+        }
+      }
+    });
+  }
+
+  function renderAll() {
+    renderDateNav();
+    renderStreak();
+    renderDailyHabitsForDate();
+    updateProgress();
+    renderTasks();
+    // re-render progress if its panel is open
+    if (document.getElementById('panel-progress').classList.contains('active')) {
+      renderProgress();
+    }
+  }
+
+  // Tabs
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+      if (tab.dataset.tab === 'progress') renderProgress();
+    });
+  });
+
+  // Date nav buttons
+  document.getElementById('nav-prev').addEventListener('click', () => {
+    const d = new Date(selectedDate); d.setDate(d.getDate() - 1);
+    selectedDate = d;
+    renderAll();
+  });
+  document.getElementById('nav-next').addEventListener('click', () => {
+    const d = new Date(selectedDate); d.setDate(d.getDate() + 1);
+    if (isFuture(d)) return;
+    selectedDate = d;
+    renderAll();
+  });
+
+  document.getElementById('mark-all-habits').addEventListener('click', () => {
+    const c = loadChecks();
+    dailyHabits.forEach(h => { c[h.id] = true; });
+    saveChecks(c);
+    renderDailyHabitsForDate();
+    renderStreak();
+    updateProgress();
+  });
+
+  document.getElementById('clear-habits').addEventListener('click', () => {
+    if (!confirm('¿Limpiar todos los checks de este día?')) return;
+    const c = loadChecks();
+    dailyHabits.forEach(h => { delete c[h.id]; });
+    const day = schedule[selectedDate.getDay()];
+    day.items.forEach(it => { delete c[it.id]; });
+    saveChecks(c);
+    renderDailyHabitsForDate();
+    renderStreak();
+    updateProgress();
+    renderTasks();
+  });
+
+  // Export / import
+  function collectAllData() {
+    const out = { exportedAt: new Date().toISOString(), version: 1, checks: {}, streak: {} };
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith('liss-checks-')) {
+        out.checks[key.replace('liss-checks-', '')] = JSON.parse(localStorage.getItem(key) || '{}');
+      }
+    }
+    out.streak = loadStreakData();
+    return out;
+  }
+
+  document.getElementById('export-data').addEventListener('click', () => {
+    const data = collectAllData();
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'mi-semana-liss-' + dateKey(new Date()) + '.json';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  document.getElementById('import-data').addEventListener('click', () => {
+    document.getElementById('import-file').click();
+  });
+
+  document.getElementById('import-file').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(reader.result);
+        if (!data || typeof data !== 'object') throw new Error('Archivo inválido');
+        if (!confirm('Esto va a combinar tus datos guardados con los del archivo. ¿Continuar?')) return;
+        if (data.checks) {
+          Object.keys(data.checks).forEach(k => {
+            localStorage.setItem('liss-checks-' + k, JSON.stringify(data.checks[k] || {}));
+          });
+        }
+        if (data.streak) {
+          const existing = loadStreakData();
+          const merged = Object.assign({}, existing, data.streak);
+          saveStreakData(merged);
+        }
+        alert('Datos importados ✨');
+        renderAll();
+      } catch (err) {
+        alert('No se pudo leer el archivo. Asegúrate de que sea uno exportado por esta app.');
+      }
+      e.target.value = '';
+    };
+    reader.readAsText(file);
+  });
+
+  // Initial render
+  renderAll();
+  renderWeek();
+})();
+
+// Service worker (offline support)
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
